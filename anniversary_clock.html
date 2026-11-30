@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story — Anniversary Clock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond for romantic serif headers & Plus Jakarta Sans for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        roseGlow: '#fdf2f4',
+                        blush: '#fce7eb',
+                        warmSand: '#faf6f2',
+                        deepRose: '#9f2b48',
+                        softGold: '#c59b6d',
+                        charcoal: '#2a2224',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 8s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle animations and glassmorphism helpers */
+        body {
+            background: radial-gradient(circle at top left, #fff5f7 0%, #faf4ef 45%, #f5ebe6 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 40px -10px rgba(159, 43, 72, 0.08), 0 4px 16px -4px rgba(42, 34, 36, 0.04);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(197, 155, 109, 0.25);
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Floating canvas behind everything */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(159, 43, 72, 0.2);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-charcoal font-sans antialiased selection:bg-deepRose selection:text-white relative flex flex-col justify-between">
+
+    <!-- Subtle Floating Ambient Particles -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Top Navigation / Minimal Header -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-deepRose/10 flex items-center justify-center text-deepRose shadow-inner">
+                <!-- Heart Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current animate-pulse-slow" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <span class="font-serif italic text-lg sm:text-xl text-charcoal/80 tracking-wide">Timeless</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Share / Copy Summary Button -->
+            <button id="shareBtn" title="Copy milestone text" class="glass-pill hover:bg-white text-charcoal/80 hover:text-deepRose transition-all duration-200 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                <span class="hidden sm:inline">Share</span>
+            </button>
+
+            <!-- Customize / Settings Toggle Button -->
+            <button id="openSettingsBtn" class="bg-charcoal hover:bg-deepRose text-white transition-all duration-300 px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 shadow-md hover:shadow-lg active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Customize</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Clock Content -->
+    <main class="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 flex flex-col justify-center">
+        
+        <!-- Title & Start Date Badge -->
+        <section class="text-center mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-xs sm:text-sm text-deepRose font-medium mb-4 shadow-sm">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-deepRose animate-ping"></span>
+                <span id="formattedStartDate">Since November 10, 2026 at 8:56 PM</span>
+            </div>
+            
+            <h1 id="displayTitle" class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold text-charcoal tracking-tight leading-tight">
+                Weya &amp; Poe
+            </h1>
+            <p id="displaySubtitle" class="mt-2 text-sm sm:text-base text-charcoal/60 font-light tracking-wide">
+                Every second together is a cherished memory
+            </p>
+        </section>
+
+        <!-- Primary Real-Time Elapsed Counter Grid -->
+        <section aria-label="Time Elapsed" class="mb-6 sm:mb-8">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                <!-- Years -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 text-center transition-transform duration-300 hover:-translate-y-1">
+                    <div id="elapsedYears" class="font-serif text-4xl sm:text-5xl font-bold text-deepRose tabular-nums leading-none">0</div>
+                    <div id="labelYears" class="mt-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-charcoal/60 font-semibold">Years</div>
+                </div>
+
+                <!-- Months -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 text-center transition-transform duration-300 hover:-translate-y-1">
+                    <div id="elapsedMonths" class="font-serif text-4xl sm:text-5xl font-bold text-charcoal tabular-nums leading-none">0</div>
+                    <div id="labelMonths" class="mt-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-charcoal/60 font-semibold">Months</div>
+                </div>
+
+                <!-- Days -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 text-center transition-transform duration-300 hover:-translate-y-1">
+                    <div id="elapsedDays" class="font-serif text-4xl sm:text-5xl font-bold text-charcoal tabular-nums leading-none">0</div>
+                    <div id="labelDays" class="mt-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-charcoal/60 font-semibold">Days</div>
+                </div>
+
+                <!-- Hours -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 text-center transition-transform duration-300 hover:-translate-y-1">
+                    <div id="elapsedHours" class="font-serif text-4xl sm:text-5xl font-bold text-charcoal tabular-nums leading-none">00</div>
+                    <div id="labelHours" class="mt-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-charcoal/60 font-semibold">Hours</div>
+                </div>
+
+                <!-- Minutes -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 text-center transition-transform duration-300 hover:-translate-y-1">
+                    <div id="elapsedMinutes" class="font-serif text-4xl sm:text-5xl font-bold text-charcoal tabular-nums leading-none">00</div>
+                    <div id="labelMinutes" class="mt-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-charcoal/60 font-semibold">Minutes</div>
+                </div>
+
+                <!-- Seconds -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 text-center border-deepRose/20 bg-white/85 transition-transform duration-300 hover:-translate-y-1">
+                    <div id="elapsedSeconds" class="font-serif text-4xl sm:text-5xl font-bold text-deepRose tabular-nums leading-none">00</div>
+                    <div id="labelSeconds" class="mt-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-deepRose/80 font-semibold">Seconds</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Secondary Row: Next Milestone Countdown & Quick Summary Stats -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+            
+            <!-- Next Milestone Countdown (7 cols on md+) -->
+            <div class="md:col-span-7 glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+                <!-- Decorative subtle corner glow -->
+                <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-deepRose/5 blur-2xl pointer-events-none"></div>
+
+                <div class="flex items-start justify-between gap-2 mb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] uppercase tracking-[0.18em] text-softGold font-bold">Upcoming Milestone</span>
+                            <!-- Monthly / Yearly Milestone Toggle -->
+                            <div class="inline-flex rounded-full bg-charcoal/5 p-0.5 text-[10px] font-semibold">
+                                <button type="button" id="modeMonthlyBtn" class="px-2.5 py-0.5 rounded-full bg-deepRose text-white transition-all">Monthly</button>
+                                <button type="button" id="modeYearlyBtn" class="px-2.5 py-0.5 rounded-full text-charcoal/60 hover:text-charcoal transition-all">Yearly</button>
+                            </div>
+                        </div>
+                        <h2 id="nextMilestoneTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal mt-0.5">
+                            1st Month Anniversary
+                        </h2>
+                    </div>
+                    <span id="nextMilestoneDateBadge" class="text-xs font-medium px-3 py-1 rounded-full bg-blush/80 text-deepRose whitespace-nowrap">
+                        Dec 10, 2026
+                    </span>
+                </div>
+
+                <!-- Countdown Numbers -->
+                <div class="grid grid-cols-4 gap-2 sm:gap-3 my-auto">
+                    <div class="bg-white/70 rounded-2xl py-3 px-2 text-center border border-white">
+                        <div id="cdDays" class="font-serif text-2xl sm:text-3xl font-bold text-charcoal tabular-nums">0</div>
+                        <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-charcoal/55 mt-0.5">Days</div>
+                    </div>
+                    <div class="bg-white/70 rounded-2xl py-3 px-2 text-center border border-white">
+                        <div id="cdHours" class="font-serif text-2xl sm:text-3xl font-bold text-charcoal tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-charcoal/55 mt-0.5">Hours</div>
+                    </div>
+                    <div class="bg-white/70 rounded-2xl py-3 px-2 text-center border border-white">
+                        <div id="cdMinutes" class="font-serif text-2xl sm:text-3xl font-bold text-charcoal tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-charcoal/55 mt-0.5">Mins</div>
+                    </div>
+                    <div class="bg-white/70 rounded-2xl py-3 px-2 text-center border border-white">
+                        <div id="cdSeconds" class="font-serif text-2xl sm:text-3xl font-bold text-deepRose tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-charcoal/55 mt-0.5">Secs</div>
+                    </div>
+                </div>
+
+                <!-- Year Progress Bar -->
+                <div class="mt-5">
+                    <div class="flex justify-between text-xs text-charcoal/60 mb-1.5">
+                        <span>Progress to next milestone</span>
+                        <span id="milestoneProgressPercent" class="font-semibold text-deepRose tabular-nums">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-charcoal/10 rounded-full overflow-hidden">
+                        <div id="milestoneProgressBar" class="h-full bg-gradient-to-r from-softGold to-deepRose rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Summary Stats (5 cols on md+) -->
+            <div class="md:col-span-5 glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.18em] text-softGold font-bold">Total Journey</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal mt-0.5">
+                        In Numbers
+                    </h2>
+                </div>
+
+                <div class="space-y-3.5 my-5">
+                    <!-- Total Days Together -->
+                    <div class="bg-white/75 rounded-2xl p-4 border border-white flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-charcoal/60 font-medium">Total Days Together</div>
+                            <div id="totalDaysStat" class="font-serif text-2xl sm:text-3xl font-bold text-charcoal tabular-nums mt-0.5">0</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-2xl bg-blush flex items-center justify-center text-deepRose">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Total Hours Together -->
+                    <div class="bg-white/75 rounded-2xl p-4 border border-white flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-charcoal/60 font-medium">Total Hours Together</div>
+                            <div id="totalHoursStat" class="font-serif text-2xl sm:text-3xl font-bold text-charcoal tabular-nums mt-0.5">0</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-2xl bg-warmSand border border-softGold/20 flex items-center justify-center text-softGold">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="milestoneQuote" class="text-xs italic font-serif text-charcoal/65 text-center">
+                    “In all the world, there is no heart for me like yours.”
+                </p>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="relative z-10 w-full text-center py-5 px-4 text-xs text-charcoal/45">
+        Made by Min Myat Thu (Weya) &bull; Crafted with love
+    </footer>
+
+    <!-- Toast Notification (Replaces alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+        <div class="bg-charcoal text-white text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            <span id="toastMessage">Settings saved!</span>
+        </div>
+    </div>
+
+    <!-- Settings Modal / Drawer -->
+    <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <!-- Backdrop -->
+        <div id="modalBackdrop" class="fixed inset-0 bg-charcoal/40 backdrop-blur-sm transition-opacity opacity-0"></div>
+
+        <!-- Modal Card -->
+        <div id="modalContent" class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white p-6 sm:p-8 transform scale-95 opacity-0 transition-all duration-300">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Customize Clock</h3>
+                    <p class="text-xs text-charcoal/60 mt-0.5">Personalize your anniversary details</p>
+                </div>
+                <button id="closeSettingsBtn" aria-label="Close settings" class="w-9 h-9 rounded-full bg-charcoal/5 hover:bg-charcoal/10 flex items-center justify-center text-charcoal/70 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="settingsForm" class="space-y-4">
+                <!-- Couple / Event Title -->
+                <div>
+                    <label for="inputTitle" class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-1.5">
+                        Couple or Event Title
+                    </label>
+                    <input type="text" id="inputTitle" maxlength="48" placeholder="e.g., Weya & Poe"
+                        class="w-full px-4 py-3 rounded-2xl bg-warmSand/70 border border-charcoal/10 focus:border-deepRose focus:bg-white focus:outline-none focus:ring-2 focus:ring-deepRose/15 text-sm text-charcoal transition-all">
+                </div>
+
+                <!-- Optional Subtitle -->
+                <div>
+                    <label for="inputSubtitle" class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-1.5">
+                        Romantic Tagline <span class="text-charcoal/40 font-normal lowercase">(optional)</span>
+                    </label>
+                    <input type="text" id="inputSubtitle" maxlength="70" placeholder="e.g., Every second together is a cherished memory"
+                        class="w-full px-4 py-3 rounded-2xl bg-warmSand/70 border border-charcoal/10 focus:border-deepRose focus:bg-white focus:outline-none focus:ring-2 focus:ring-deepRose/15 text-sm text-charcoal transition-all">
+                </div>
+
+                <!-- Date & Time Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="inputDate" class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-1.5">
+                            Anniversary Date
+                        </label>
+                        <input type="date" id="inputDate" required
+                            class="w-full px-4 py-3 rounded-2xl bg-warmSand/70 border border-charcoal/10 focus:border-deepRose focus:bg-white focus:outline-none focus:ring-2 focus:ring-deepRose/15 text-sm text-charcoal transition-all">
+                    </div>
+
+                    <div>
+                        <label for="inputTime" class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-1.5">
+                            Exact Time
+                        </label>
+                        <input type="time" id="inputTime" required
+                            class="w-full px-4 py-3 rounded-2xl bg-warmSand/70 border border-charcoal/10 focus:border-deepRose focus:bg-white focus:outline-none focus:ring-2 focus:ring-deepRose/15 text-sm text-charcoal transition-all">
+                    </div>
+                </div>
+
+                <!-- Validation Error Inline Message -->
+                <p id="formError" class="hidden text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl"></p>
+
+                <!-- Action Buttons -->
+                <div class="pt-3 flex items-center gap-3">
+                    <button type="button" id="resetDefaultBtn" class="px-4 py-3 rounded-2xl text-xs font-semibold text-charcoal/60 hover:text-charcoal hover:bg-charcoal/5 transition-colors">
+                        Reset
+                    </button>
+                    <button type="submit" class="flex-1 bg-deepRose hover:bg-deepRose/90 text-white font-medium text-sm py-3 px-6 rounded-2xl shadow-lg shadow-deepRose/25 transition-all active:scale-[0.98]">
+                        Save Anniversary
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Postcard Share Modal -->
+    <div id="postcardModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="postcardModalTitle">
+        <!-- Backdrop -->
+        <div id="postcardBackdrop" class="fixed inset-0 bg-charcoal/50 backdrop-blur-sm transition-opacity opacity-0"></div>
+
+        <!-- Modal Card -->
+        <div id="postcardContent" class="relative z-10 w-full max-w-lg bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white p-5 sm:p-7 transform scale-95 opacity-0 transition-all duration-300">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 id="postcardModalTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Keepsake Postcard</h3>
+                    <p class="text-xs text-charcoal/60 mt-0.5">Save or send a snapshot of your milestone</p>
+                </div>
+                <button id="closePostcardBtn" aria-label="Close postcard" class="w-9 h-9 rounded-full bg-charcoal/5 hover:bg-charcoal/10 flex items-center justify-center text-charcoal/70 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Postcard Style Selector -->
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <button type="button" data-theme="blush" class="postcard-theme-btn px-3 py-1 rounded-full text-xs font-medium bg-deepRose text-white transition-all">Rose Blush</button>
+                <button type="button" data-theme="linen" class="postcard-theme-btn px-3 py-1 rounded-full text-xs font-medium bg-charcoal/5 text-charcoal/70 hover:bg-charcoal/10 transition-all">Warm Linen</button>
+                <button type="button" data-theme="midnight" class="postcard-theme-btn px-3 py-1 rounded-full text-xs font-medium bg-charcoal/5 text-charcoal/70 hover:bg-charcoal/10 transition-all">Midnight Velvet</button>
+            </div>
+
+            <!-- Rendered Postcard Canvas Preview -->
+            <div class="rounded-2xl overflow-hidden shadow-lg border border-charcoal/10 bg-warmSand">
+                <canvas id="postcardCanvas" class="w-full h-auto block"></canvas>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-5 flex flex-col sm:flex-row items-center gap-2.5">
+                <button type="button" id="downloadPostcardBtn" class="w-full sm:flex-1 bg-deepRose hover:bg-deepRose/90 text-white font-medium text-xs sm:text-sm py-3 px-5 rounded-2xl shadow-lg shadow-deepRose/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Save Postcard Image</span>
+                </button>
+                <button type="button" id="copyPostcardTextBtn" class="w-full sm:w-auto glass-pill hover:bg-white text-charcoal font-medium text-xs sm:text-sm py-3 px-5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    <span>Copy Text</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Anniversary Clock Application
+         * Handles persistent state, calendar-accurate elapsed duration math,
+         * monthly & yearly milestone countdowns, and subtle ambient canvas particles.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Storage Key & Default Configuration ---
+            const STORAGE_KEY = 'timeless_anniversary_config_v1';
+            const DEFAULT_CONFIG = {
+                title: 'Weya & Poe',
+                subtitle: 'Every second together is a cherished memory',
+                date: '2026-11-10',
+                time: '20:56',
+                milestoneMode: 'monthly'
+            };
+
+            let config = loadConfig();
+            let milestoneMode = config.milestoneMode || 'monthly';
+
+            // --- DOM References ---
+            const els = {
+                displayTitle: document.getElementById('displayTitle'),
+                displaySubtitle: document.getElementById('displaySubtitle'),
+                formattedStartDate: document.getElementById('formattedStartDate'),
+                statusDot: document.getElementById('statusDot'),
+                elapsedYears: document.getElementById('elapsedYears'),
+                elapsedMonths: document.getElementById('elapsedMonths'),
+                elapsedDays: document.getElementById('elapsedDays'),
+                elapsedHours: document.getElementById('elapsedHours'),
+                elapsedMinutes: document.getElementById('elapsedMinutes'),
+                elapsedSeconds: document.getElementById('elapsedSeconds'),
+                modeMonthlyBtn: document.getElementById('modeMonthlyBtn'),
+                modeYearlyBtn: document.getElementById('modeYearlyBtn'),
+                nextMilestoneTitle: document.getElementById('nextMilestoneTitle'),
+                nextMilestoneDateBadge: document.getElementById('nextMilestoneDateBadge'),
+                cdDays: document.getElementById('cdDays'),
+                cdHours: document.getElementById('cdHours'),
+                cdMinutes: document.getElementById('cdMinutes'),
+                cdSeconds: document.getElementById('cdSeconds'),
+                milestoneProgressPercent: document.getElementById('milestoneProgressPercent'),
+                milestoneProgressBar: document.getElementById('milestoneProgressBar'),
+                totalDaysStat: document.getElementById('totalDaysStat'),
+                totalHoursStat: document.getElementById('totalHoursStat'),
+                shareBtn: document.getElementById('shareBtn'),
+                openSettingsBtn: document.getElementById('openSettingsBtn'),
+                closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+                settingsModal: document.getElementById('settingsModal'),
+                modalBackdrop: document.getElementById('modalBackdrop'),
+                modalContent: document.getElementById('modalContent'),
+                settingsForm: document.getElementById('settingsForm'),
+                inputTitle: document.getElementById('inputTitle'),
+                inputSubtitle: document.getElementById('inputSubtitle'),
+                inputDate: document.getElementById('inputDate'),
+                inputTime: document.getElementById('inputTime'),
+                resetDefaultBtn: document.getElementById('resetDefaultBtn'),
+                formError: document.getElementById('formError'),
+                toast: document.getElementById('toast'),
+                toastMessage: document.getElementById('toastMessage'),
+                postcardModal: document.getElementById('postcardModal'),
+                postcardBackdrop: document.getElementById('postcardBackdrop'),
+                postcardContent: document.getElementById('postcardContent'),
+                closePostcardBtn: document.getElementById('closePostcardBtn'),
+                postcardCanvas: document.getElementById('postcardCanvas'),
+                downloadPostcardBtn: document.getElementById('downloadPostcardBtn'),
+                copyPostcardTextBtn: document.getElementById('copyPostcardTextBtn')
+            };
+
+            let postcardTheme = 'blush';
+
+            // --- Persistence Helpers ---
+            function loadConfig() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                    }
+                } catch (e) {
+                    console.warn('Could not load saved config:', e);
+                }
+                return { ...DEFAULT_CONFIG };
+            }
+
+            function saveConfig(newConfig) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(newConfig));
+                } catch (e) {
+                    console.warn('Could not save config:', e);
+                }
+                config = newConfig;
+                applyHeaderDisplay();
+                updateClock();
+            }
+
+            // --- Date Parsing & Formatting ---
+            function getStartDate() {
+                const [year, month, day] = config.date.split('-').map(Number);
+                const [hour, minute] = (config.time || '00:00').split(':').map(Number);
+                return new Date(year, month - 1, day, hour, minute, 0, 0);
+            }
+
+            function getOrdinal(n) {
+                const s = ['th', 'st', 'nd', 'rd'];
+                const v = n % 100;
+                return n + (s[(v - 20) % 10] || s[v] || s[0]);
+            }
+
+            function pad(num) {
+                return String(num).padStart(2, '0');
+            }
+
+            function applyHeaderDisplay() {
+                els.displayTitle.textContent = config.title || DEFAULT_CONFIG.title;
+                els.displaySubtitle.textContent = config.subtitle || '';
+                els.displaySubtitle.style.display = config.subtitle ? 'block' : 'none';
+
+                const start = getStartDate();
+                const now = new Date();
+                const dateStr = start.toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                const timeStr = start.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit'
+                });
+
+                const prefix = start > now ? 'Counting down to' : 'Since';
+                els.formattedStartDate.textContent = `${prefix} ${dateStr} at ${timeStr}`;
+            }
+
+            // Helper to add exact months while clamping to end-of-month if needed
+            function addCalendarMonths(baseDate, monthsToAdd) {
+                const targetYear = baseDate.getFullYear() + Math.floor((baseDate.getMonth() + monthsToAdd) / 12);
+                const targetMonth = (baseDate.getMonth() + monthsToAdd) % 12;
+                const maxDayInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+                const clampedDay = Math.min(baseDate.getDate(), maxDayInTargetMonth);
+                return new Date(
+                    targetYear,
+                    targetMonth,
+                    clampedDay,
+                    baseDate.getHours(),
+                    baseDate.getMinutes(),
+                    baseDate.getSeconds(),
+                    0
+                );
+            }
+
+            function updateMilestoneModeButtons() {
+                if (milestoneMode === 'monthly') {
+                    els.modeMonthlyBtn.className = 'px-2.5 py-0.5 rounded-full bg-deepRose text-white transition-all shadow-sm';
+                    els.modeYearlyBtn.className = 'px-2.5 py-0.5 rounded-full text-charcoal/60 hover:text-charcoal transition-all';
+                } else {
+                    els.modeYearlyBtn.className = 'px-2.5 py-0.5 rounded-full bg-deepRose text-white transition-all shadow-sm';
+                    els.modeMonthlyBtn.className = 'px-2.5 py-0.5 rounded-full text-charcoal/60 hover:text-charcoal transition-all';
+                }
+            }
+
+            els.modeMonthlyBtn.addEventListener('click', () => {
+                milestoneMode = 'monthly';
+                updateMilestoneModeButtons();
+                saveConfig({ ...config, milestoneMode });
+            });
+
+            els.modeYearlyBtn.addEventListener('click', () => {
+                milestoneMode = 'yearly';
+                updateMilestoneModeButtons();
+                saveConfig({ ...config, milestoneMode });
+            });
+
+            // --- Calendar-Accurate Elapsed Duration Math ---
+            function calculateCalendarDiff(fromDate, toDate) {
+                let start = new Date(fromDate);
+                let end = new Date(toDate);
+
+                let years = end.getFullYear() - start.getFullYear();
+                let months = end.getMonth() - start.getMonth();
+                let days = end.getDate() - start.getDate();
+                let hours = end.getHours() - start.getHours();
+                let minutes = end.getMinutes() - start.getMinutes();
+                let seconds = end.getSeconds() - start.getSeconds();
+
+                if (seconds < 0) {
+                    seconds += 60;
+                    minutes--;
+                }
+                if (minutes < 0) {
+                    minutes += 60;
+                    hours--;
+                }
+                if (hours < 0) {
+                    hours += 24;
+                    days--;
+                }
+                if (days < 0) {
+                    const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+                    days += prevMonth.getDate();
+                    months--;
+                }
+                if (months < 0) {
+                    months += 12;
+                    years--;
+                }
+
+                return {
+                    years: Math.max(0, years),
+                    months: Math.max(0, months),
+                    days: Math.max(0, days),
+                    hours: Math.max(0, hours),
+                    minutes: Math.max(0, minutes),
+                    seconds: Math.max(0, seconds)
+                };
+            }
+
+            // --- Main Real-Time Tick ---
+            function updateClock() {
+                const start = getStartDate();
+                const now = new Date();
+                const isFuture = start > now;
+
+                const diff = isFuture
+                    ? calculateCalendarDiff(now, start)
+                    : calculateCalendarDiff(start, now);
+
+                els.elapsedYears.textContent = diff.years;
+                els.elapsedMonths.textContent = diff.months;
+                els.elapsedDays.textContent = diff.days;
+                els.elapsedHours.textContent = pad(diff.hours);
+                els.elapsedMinutes.textContent = pad(diff.minutes);
+                els.elapsedSeconds.textContent = pad(diff.seconds);
+
+                // Total Stats
+                const totalMs = Math.max(0, now - start);
+                const totalDays = Math.floor(totalMs / (1000 * 60 * 60 * 24));
+                const totalHours = Math.floor(totalMs / (1000 * 60 * 60));
+                els.totalDaysStat.textContent = totalDays.toLocaleString();
+                els.totalHoursStat.textContent = totalHours.toLocaleString();
+
+                // Next Milestone Calculation (Monthly vs Yearly)
+                let nextMilestoneDate = new Date(start);
+                let prevMilestoneDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                if (isFuture) {
+                    nextMilestoneDate = new Date(start);
+                    els.nextMilestoneTitle.textContent = 'Special Day';
+                } else if (milestoneMode === 'monthly') {
+                    const totalCompletedMonths = diff.years * 12 + diff.months;
+                    const nextMonthNumber = totalCompletedMonths + 1;
+                    nextMilestoneDate = addCalendarMonths(start, nextMonthNumber);
+                    prevMilestoneDate = addCalendarMonths(start, totalCompletedMonths);
+
+                    if (nextMonthNumber % 12 === 0) {
+                        const yr = nextMonthNumber / 12;
+                        els.nextMilestoneTitle.textContent = `${getOrdinal(yr)} Year (${nextMonthNumber}th Month)`;
+                    } else {
+                        els.nextMilestoneTitle.textContent = `${getOrdinal(nextMonthNumber)} Month Anniversary`;
+                    }
+                } else {
+                    const milestoneYearNumber = diff.years + 1;
+                    nextMilestoneDate = addCalendarMonths(start, milestoneYearNumber * 12);
+                    prevMilestoneDate = addCalendarMonths(start, (milestoneYearNumber - 1) * 12);
+                    els.nextMilestoneTitle.textContent = `${getOrdinal(milestoneYearNumber)} Year Anniversary`;
+                }
+
+                els.nextMilestoneDateBadge.textContent = nextMilestoneDate.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+                const cdMs = Math.max(0, nextMilestoneDate - now);
+                const cdDays = Math.floor(cdMs / (1000 * 60 * 60 * 24));
+                const cdHours = Math.floor((cdMs / (1000 * 60 * 60)) % 24);
+                const cdMinutes = Math.floor((cdMs / (1000 * 60)) % 60);
+                const cdSeconds = Math.floor((cdMs / 1000) % 60);
+
+                els.cdDays.textContent = cdDays;
+                els.cdHours.textContent = pad(cdHours);
+                els.cdMinutes.textContent = pad(cdMinutes);
+                els.cdSeconds.textContent = pad(cdSeconds);
+
+                // Progress Bar between previous milestone and next milestone
+                const spanMs = Math.max(1, nextMilestoneDate - prevMilestoneDate);
+                const progressedMs = Math.max(0, now - prevMilestoneDate);
+                const pct = Math.min(100, Math.max(0, (progressedMs / spanMs) * 100));
+
+                els.milestoneProgressPercent.textContent = `${pct.toFixed(1)}%`;
+                els.milestoneProgressBar.style.width = `${pct}%`;
+            }
+
+            // --- Toast Notification ---
+            let toastTimer = null;
+            function showToast(msg) {
+                els.toastMessage.textContent = msg;
+                els.toast.classList.remove('opacity-0', 'translate-y-3');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    els.toast.classList.add('opacity-0', 'translate-y-3');
+                }, 2600);
+            }
+
+            // --- Modal Controls ---
+            function openModal() {
+                els.inputTitle.value = config.title;
+                els.inputSubtitle.value = config.subtitle;
+                els.inputDate.value = config.date;
+                els.inputTime.value = config.time;
+                els.formError.classList.add('hidden');
+
+                els.settingsModal.classList.remove('hidden');
+                els.settingsModal.classList.add('flex');
+                requestAnimationFrame(() => {
+                    els.modalBackdrop.classList.remove('opacity-0');
+                    els.modalContent.classList.remove('scale-95', 'opacity-0');
+                });
+            }
+
+            function closeModal() {
+                els.modalBackdrop.classList.add('opacity-0');
+                els.modalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    els.settingsModal.classList.add('hidden');
+                    els.settingsModal.classList.remove('flex');
+                }, 250);
+            }
+
+            els.openSettingsBtn.addEventListener('click', openModal);
+            els.closeSettingsBtn.addEventListener('click', closeModal);
+            els.modalBackdrop.addEventListener('click', closeModal);
+
+            els.resetDefaultBtn.addEventListener('click', () => {
+                els.inputTitle.value = DEFAULT_CONFIG.title;
+                els.inputSubtitle.value = DEFAULT_CONFIG.subtitle;
+                els.inputDate.value = DEFAULT_CONFIG.date;
+                els.inputTime.value = DEFAULT_CONFIG.time;
+                els.formError.classList.add('hidden');
+            });
+
+            els.settingsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!els.inputDate.value) {
+                    els.formError.textContent = 'Please select a valid anniversary date.';
+                    els.formError.classList.remove('hidden');
+                    return;
+                }
+                saveConfig({
+                    title: els.inputTitle.value.trim() || DEFAULT_CONFIG.title,
+                    subtitle: els.inputSubtitle.value.trim(),
+                    date: els.inputDate.value,
+                    time: els.inputTime.value || '00:00'
+                });
+                closeModal();
+                showToast('Anniversary updated!');
+            });
+
+            // --- Postcard Generator & Share Modal ---
+            const POSTCARD_THEMES = {
+                blush: {
+                    bgStart: '#fff5f7',
+                    bgEnd: '#f9e3e8',
+                    border: '#e5b8c3',
+                    accent: '#9f2b48',
+                    gold: '#b88958',
+                    text: '#2a2224',
+                    muted: 'rgba(42, 34, 36, 0.62)',
+                    cardBg: 'rgba(255, 255, 255, 0.78)',
+                    stampBg: '#fce7eb'
+                },
+                linen: {
+                    bgStart: '#fcf9f5',
+                    bgEnd: '#f1e7db',
+                    border: '#d6c3ad',
+                    accent: '#8c583a',
+                    gold: '#b5895a',
+                    text: '#2d2622',
+                    muted: 'rgba(45, 38, 34, 0.62)',
+                    cardBg: 'rgba(255, 255, 255, 0.82)',
+                    stampBg: '#f5ece1'
+                },
+                midnight: {
+                    bgStart: '#231924',
+                    bgEnd: '#151018',
+                    border: '#4e374d',
+                    accent: '#f48fb1',
+                    gold: '#d8b48a',
+                    text: '#fdf6f8',
+                    muted: 'rgba(253, 246, 248, 0.65)',
+                    cardBg: 'rgba(255, 255, 255, 0.08)',
+                    stampBg: 'rgba(244, 143, 177, 0.14)'
+                }
+            };
+
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            function renderPostcard() {
+                const canvas = els.postcardCanvas;
+                const ctx = canvas.getContext('2d');
+                const W = 960;
+                const H = 600;
+                canvas.width = W;
+                canvas.height = H;
+
+                const t = POSTCARD_THEMES[postcardTheme] || POSTCARD_THEMES.blush;
+                const start = getStartDate();
+                const now = new Date();
+                const isFuture = start > now;
+                const diff = isFuture ? calculateCalendarDiff(now, start) : calculateCalendarDiff(start, now);
+                const totalDays = Math.floor(Math.max(0, now - start) / (1000 * 60 * 60 * 24));
+
+                // 1. Background Gradient
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, t.bgStart);
+                grad.addColorStop(1, t.bgEnd);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // 2. Decorative Outer Postcard Border
+                ctx.strokeStyle = t.border;
+                ctx.lineWidth = 2;
+                drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 22);
+                ctx.stroke();
+
+                // Inner dashed vintage border
+                ctx.save();
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 1;
+                drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 16);
+                ctx.stroke();
+                ctx.restore();
+
+                // 3. Top-Left Postcard Header ("POST CARD • TIMELESS KEEPSAKE")
+                ctx.fillStyle = t.gold;
+                ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('TIMELESS KEEPSAKE  •  LOVE POST', 64, 78);
+
+                // 4. Top-Right Postage Stamp & Postmark
+                const stampX = W - 156;
+                const stampY = 56;
+                const stampW = 92;
+                const stampH = 104;
+
+                // Perforated stamp outer edge
+                ctx.fillStyle = t.stampBg;
+                ctx.fillRect(stampX, stampY, stampW, stampH);
+                ctx.strokeStyle = t.accent;
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(stampX + 6, stampY + 6, stampW - 12, stampH - 12);
+
+                // Heart inside stamp
+                ctx.fillStyle = t.accent;
+                ctx.font = '28px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('♥', stampX + stampW / 2, stampY + 54);
+                ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('FOREVER', stampX + stampW / 2, stampY + 78);
+                ctx.font = '500 9px "Plus Jakarta Sans", sans-serif';
+                ctx.fillStyle = t.muted;
+                ctx.fillText(start.getFullYear(), stampX + stampW / 2, stampY + 91);
+
+                // Circular postmark ring overlapping stamp
+                ctx.save();
+                ctx.strokeStyle = t.muted;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(stampX - 10, stampY + 52, 34, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(stampX - 10, stampY + 52, 28, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.font = '600 8px "Plus Jakarta Sans", sans-serif';
+                ctx.fillStyle = t.muted;
+                ctx.fillText(now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase(), stampX - 10, stampY + 50);
+                ctx.fillText(now.getFullYear(), stampX - 10, stampY + 61);
+                ctx.restore();
+
+                // 5. Couple Title & Start Date
+                ctx.textAlign = 'left';
+                ctx.fillStyle = t.text;
+                ctx.font = '600 58px "Cormorant Garamond", Georgia, serif';
+                const titleText = config.title || DEFAULT_CONFIG.title;
+                ctx.fillText(titleText, 64, 155, W - 260);
+
+                const dateLabel = start.toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                const timeLabel = start.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit'
+                });
+                ctx.fillStyle = t.accent;
+                ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`${isFuture ? 'Counting down to' : 'Together since'} ${dateLabel} at ${timeLabel}`, 64, 192);
+
+                if (config.subtitle) {
+                    ctx.fillStyle = t.muted;
+                    ctx.font = 'italic 22px "Cormorant Garamond", Georgia, serif';
+                    ctx.fillText(`“${config.subtitle}”`, 64, 228, W - 128);
+                }
+
+                // 6. Elapsed Time Stat Pills Row
+                const stats = [
+                    { label: 'YEARS', val: String(diff.years) },
+                    { label: 'MONTHS', val: String(diff.months) },
+                    { label: 'DAYS', val: String(diff.days) },
+                    { label: 'TOTAL DAYS', val: totalDays.toLocaleString() }
+                ];
+
+                const boxY = 268;
+                const boxH = 142;
+                const gap = 18;
+                const boxW = (W - 128 - gap * 3) / 4;
+
+                stats.forEach((item, idx) => {
+                    const bx = 64 + idx * (boxW + gap);
+                    ctx.fillStyle = t.cardBg;
+                    drawRoundedRect(ctx, bx, boxY, boxW, boxH, 20);
+                    ctx.fill();
+                    ctx.strokeStyle = t.border;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = idx === 0 || idx === 3 ? t.accent : t.text;
+                    ctx.font = '700 44px "Cormorant Garamond", Georgia, serif';
+                    ctx.fillText(item.val, bx + boxW / 2, boxY + 74);
+
+                    ctx.fillStyle = t.muted;
+                    ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(item.label, bx + boxW / 2, boxY + 110);
+                });
+
+                // 7. Bottom Footer Note
+                ctx.strokeStyle = t.border;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(64, 456);
+                ctx.lineTo(W - 64, 456);
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = t.muted;
+                ctx.font = 'italic 21px "Cormorant Garamond", Georgia, serif';
+                ctx.fillText('Every second together is a story worth keeping.', 64, 502);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = t.gold;
+                ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`${pad(diff.hours)}h ${pad(diff.minutes)}m ${pad(diff.seconds)}s  ♥`, W - 64, 502);
+            }
+
+            function openPostcardModal() {
+                renderPostcard();
+                els.postcardModal.classList.remove('hidden');
+                els.postcardModal.classList.add('flex');
+                requestAnimationFrame(() => {
+                    els.postcardBackdrop.classList.remove('opacity-0');
+                    els.postcardContent.classList.remove('scale-95', 'opacity-0');
+                });
+            }
+
+            function closePostcardModal() {
+                els.postcardBackdrop.classList.add('opacity-0');
+                els.postcardContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    els.postcardModal.classList.add('hidden');
+                    els.postcardModal.classList.remove('flex');
+                }, 250);
+            }
+
+            els.shareBtn.addEventListener('click', openPostcardModal);
+            els.closePostcardBtn.addEventListener('click', closePostcardModal);
+            els.postcardBackdrop.addEventListener('click', closePostcardModal);
+
+            document.querySelectorAll('.postcard-theme-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    postcardTheme = btn.dataset.theme;
+                    document.querySelectorAll('.postcard-theme-btn').forEach(b => {
+                        b.className = 'postcard-theme-btn px-3 py-1 rounded-full text-xs font-medium bg-charcoal/5 text-charcoal/70 hover:bg-charcoal/10 transition-all';
+                    });
+                    btn.className = 'postcard-theme-btn px-3 py-1 rounded-full text-xs font-medium bg-deepRose text-white transition-all shadow-sm';
+                    renderPostcard();
+                });
+            });
+
+            els.downloadPostcardBtn.addEventListener('click', () => {
+                renderPostcard();
+                const link = document.createElement('a');
+                const safeTitle = (config.title || 'anniversary').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                link.download = `${safeTitle}-postcard.png`;
+                link.href = els.postcardCanvas.toDataURL('image/png');
+                link.click();
+                showToast('Postcard image saved!');
+            });
+
+            els.copyPostcardTextBtn.addEventListener('click', () => {
+                const summary = `${config.title} — ${els.elapsedYears.textContent}y ${els.elapsedMonths.textContent}m ${els.elapsedDays.textContent}d (${els.totalDaysStat.textContent} total days) together!`;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = summary;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Milestone text copied!');
+                } catch (err) {
+                    showToast('Unable to copy text');
+                }
+                document.body.removeChild(tempInput);
+            });
+
+            // --- Subtle Ambient Particle Canvas ---
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function initParticles() {
+                resizeCanvas();
+                particles = Array.from({ length: 24 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.5 + 1,
+                    vy: -(Math.random() * 0.25 + 0.08),
+                    vx: (Math.random() - 0.5) * 0.15,
+                    alpha: Math.random() * 0.35 + 0.1
+                }));
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.y < -10) {
+                        p.y = canvas.height + 10;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(159, 43, 72, ${p.alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(animateParticles);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+
+            // --- Initialize App ---
+            updateMilestoneModeButtons();
+            applyHeaderDisplay();
+            updateClock();
+            setInterval(updateClock, 1000);
+            initParticles();
+            animateParticles();
+        });
+    </script>
+</body>
+</html>
