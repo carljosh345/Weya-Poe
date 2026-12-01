@@ -1517,45 +1517,45 @@
                     ictx.beginPath();
                     ictx.ellipse(size / 2 - 14, size / 2 + 4, 34, 18, -0.35, 0, Math.PI * 2);
                     ictx.stroke();
-                    ictx.beginPath();
-                    ictx.ellipse(size / 2 + 16, size / 2 + 4, 34, 18, 0.35, 0, Math.PI * 2);
-                    ictx.stroke();
-                    ictx.restore();
+                    // 2. Interlocking Romantic "W" & "P" Monogram (Letters woven directly together)
+                    // Rich velvety burgundy (#7c1d38) & warm rose-plum (#9e2b4b) for high contrast on light pink
+                    ictx.textAlign = 'center';
+                    ictx.textBaseline = 'middle';
 
-                    // Draw "W" (shifted slightly left & up, romantic italic serif)
+                    // Draw "W" (shifted left & slightly up, romantic italic serif)
                     ictx.save();
-                    ictx.font = 'italic 600 188px "Cormorant Garamond", Georgia, serif';
+                    ictx.font = 'italic 600 198px "Cormorant Garamond", Georgia, serif';
                     ictx.fillStyle = '#7c1d38';
-                    ictx.shadowColor = 'rgba(124, 29, 56, 0.18)';
-                    ictx.shadowBlur = 16;
-                    ictx.shadowOffsetY = 6;
-                    ictx.fillText('W', size / 2 - 66, size / 2 - 8);
+                    ictx.shadowColor = 'rgba(124, 29, 56, 0.16)';
+                    ictx.shadowBlur = 14;
+                    ictx.shadowOffsetY = 5;
+                    ictx.fillText('W', size / 2 - 54, size / 2 - 6);
                     ictx.restore();
 
-                    // Draw "P" (interlocking closely with the right stem of W)
+                    // Draw "P" (overlapping directly with the right stem of W)
                     ictx.save();
-                    ictx.font = 'italic 600 188px "Cormorant Garamond", Georgia, serif';
+                    ictx.font = 'italic 600 198px "Cormorant Garamond", Georgia, serif';
                     ictx.fillStyle = '#9e2b4b';
-                    ictx.shadowColor = 'rgba(124, 29, 56, 0.18)';
-                    ictx.shadowBlur = 16;
-                    ictx.shadowOffsetY = 6;
-                    ictx.fillText('P', size / 2 + 76, size / 2 + 24);
+                    ictx.shadowColor = 'rgba(124, 29, 56, 0.16)';
+                    ictx.shadowBlur = 14;
+                    ictx.shadowOffsetY = 5;
+                    ictx.fillText('P', size / 2 + 56, size / 2 + 22);
                     ictx.restore();
 
-                    // Re-stroke the right leg of "W" over "P"'s left bowl to create a true woven/chained interlock effect
+                    // Weave "W"'s right stem over the upper loop of "P" so the two letters interlock cleanly
                     ictx.save();
                     ictx.beginPath();
-                    ictx.rect(size / 2 - 12, size / 2 - 70, 58, 74);
+                    ictx.rect(size / 2 - 6, size / 2 - 80, 62, 82);
                     ictx.clip();
-                    ictx.font = 'italic 600 188px "Cormorant Garamond", Georgia, serif';
+                    ictx.font = 'italic 600 198px "Cormorant Garamond", Georgia, serif';
                     ictx.fillStyle = '#7c1d38';
-                    ictx.fillText('W', size / 2 - 66, size / 2 - 8);
+                    ictx.fillText('W', size / 2 - 54, size / 2 - 6);
                     ictx.restore();
 
-                    // Tiny romantic heart accent centered above the chained letters
+                    // Tiny romantic heart accent centered above the interlocked letters
                     ictx.fillStyle = '#9e2b4b';
                     ictx.font = '28px Georgia, serif';
-                    ictx.fillText('♥', size / 2 + 4, size / 2 - 124);
+                    ictx.fillText('♥', size / 2 + 2, size / 2 - 126);
 
                     const dataUrl = iconCanvas.toDataURL('image/png');
                     const appleLink = document.getElementById('appleTouchIcon');
