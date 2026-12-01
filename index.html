@@ -431,8 +431,8 @@
                 <!-- Mobile/iOS fallback image overlay for long-press saving -->
                 <img id="postcardImgFallback" alt="Anniversary Postcard" class="hidden w-full h-auto block select-all">
             </div>
-            <p id="iosSaveHint" class="hidden text-[11px] text-center text-deepRose mt-2 font-medium">
-                Tip: On iPhone, tap “Save Image” in the share menu—or press &amp; hold the postcard above to save to Photos.
+            <p id="postcardRomanticNote" class="text-xs sm:text-sm italic font-serif text-center text-deepRose/90 mt-3 px-2">
+                “A little keepsake of our favorite moments—made to hold onto forever, Weya &amp; Poe.”
             </p>
 
             <!-- Action Buttons -->
@@ -692,7 +692,7 @@
                 closePostcardBtn: document.getElementById('closePostcardBtn'),
                 postcardCanvas: document.getElementById('postcardCanvas'),
                 postcardImgFallback: document.getElementById('postcardImgFallback'),
-                iosSaveHint: document.getElementById('iosSaveHint'),
+                postcardRomanticNote: document.getElementById('postcardRomanticNote'),
                 downloadPostcardBtn: document.getElementById('downloadPostcardBtn'),
                 copyPostcardTextBtn: document.getElementById('copyPostcardTextBtn')
             };
@@ -1335,14 +1335,6 @@
                 postcardTheme = activeThemeId;
                 syncPostcardThemeButtons();
                 syncPostcardPreviewImage();
-
-                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-                if (isIOS) {
-                    els.iosSaveHint.classList.remove('hidden');
-                } else {
-                    els.iosSaveHint.classList.add('hidden');
-                }
 
                 els.postcardModal.classList.remove('hidden');
                 els.postcardModal.classList.add('flex');
