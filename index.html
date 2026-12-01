@@ -407,7 +407,6 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 id="postcardModalTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Keepsake Postcard</h3>
-                    <p class="text-xs text-charcoal/60 mt-0.5">Ultra-HD Print Quality (2400 &times; 1500)</p>
                 </div>
                 <button id="closePostcardBtn" aria-label="Close postcard" class="w-9 h-9 rounded-full bg-charcoal/5 hover:bg-charcoal/10 flex items-center justify-center text-charcoal/70 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -441,13 +440,13 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
-                    <span>Save HD Postcard</span>
+                    <span>Save Postcard</span>
                 </button>
-                <button type="button" id="copyPostcardTextBtn" class="w-full sm:w-auto bg-charcoal/5 hover:bg-charcoal/10 text-charcoal font-medium text-xs sm:text-sm py-3 px-5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                <button type="button" id="copyShareLinkBtn" class="w-full sm:w-auto bg-charcoal/5 hover:bg-charcoal/10 text-charcoal font-medium text-xs sm:text-sm py-3 px-4 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-deepRose" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                     </svg>
-                    <span>Copy Text</span>
+                    <span>Copy Link</span>
                 </button>
             </div>
         </div>
@@ -465,7 +464,8 @@
                 title: 'Weya & Poe',
                 subtitle: 'Every second together is a cherished memory',
                 date: '2026-11-10',
-                time: '20:56'
+                time: '20:56',
+                shareUrl: 'https://carljosh345.github.io/Weya-Poe/'
             };
 
             const STORAGE_KEY = 'timeless_weya_poe_theme_v2';
@@ -694,7 +694,7 @@
                 postcardImgFallback: document.getElementById('postcardImgFallback'),
                 postcardRomanticNote: document.getElementById('postcardRomanticNote'),
                 downloadPostcardBtn: document.getElementById('downloadPostcardBtn'),
-                copyPostcardTextBtn: document.getElementById('copyPostcardTextBtn')
+                copyShareLinkBtn: document.getElementById('copyShareLinkBtn')
             };
 
             // --- Persistence Helpers ---
@@ -1401,24 +1401,27 @@
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    setTimeout(() => URL.revokeObjectURL(url), 5000);
-                    showToast(isTouchDevice ? 'Long-press the postcard to Save to Photos!' : 'Ultra-HD postcard saved!');
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    showToast('Postcard saved!');
                 }, 'image/png');
             });
 
-            els.copyPostcardTextBtn.addEventListener('click', () => {
-                const summary = `${COUPLE_CONFIG.title} — ${els.elapsedYears.textContent}y ${els.elapsedMonths.textContent}m ${els.elapsedDays.textContent}d (${els.totalDaysStat.textContent} total days) together!`;
+            function copyTextToClipboard(text, successMsg) {
                 const tempInput = document.createElement('textarea');
-                tempInput.value = summary;
+                tempInput.value = text;
                 document.body.appendChild(tempInput);
                 tempInput.select();
                 try {
                     document.execCommand('copy');
-                    showToast('Milestone text copied!');
+                    showToast(successMsg);
                 } catch (err) {
-                    showToast('Unable to copy text');
+                    showToast('Unable to copy');
                 }
                 document.body.removeChild(tempInput);
+            }
+
+            els.copyShareLinkBtn.addEventListener('click', () => {
+                copyTextToClipboard(COUPLE_CONFIG.shareUrl, 'Website link copied!');
             });
 
             // --- Subtle Ambient Particle Canvas ---
@@ -1474,42 +1477,85 @@
                     iconCanvas.height = size;
                     const ictx = iconCanvas.getContext('2d');
 
-                    // Warm romantic rose-champagne gradient background
+                    // 1. Soft Light Pink Silk Gradient Background
                     const bg = ictx.createLinearGradient(0, 0, size, size);
-                    bg.addColorStop(0, '#fff5f7');
-                    bg.addColorStop(0.55, '#fce7eb');
-                    bg.addColorStop(1, '#f4cfd8');
+                    bg.addColorStop(0, '#ffeef3');
+                    bg.addColorStop(0.5, '#ffdbe6');
+                    bg.addColorStop(1, '#f9c6d6');
                     ictx.fillStyle = bg;
                     ictx.fillRect(0, 0, size, size);
 
-                    // Subtle inner gold ring
-                    ictx.strokeStyle = 'rgba(197, 155, 109, 0.55)';
-                    ictx.lineWidth = 6;
+                    // Subtle luminous center glow
+                    const glow = ictx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, 230);
+                    glow.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+                    glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ictx.fillStyle = glow;
+                    ictx.fillRect(0, 0, size, size);
+
+                    // Delicate double champagne-rose circular frame
+                    ictx.strokeStyle = 'rgba(138, 34, 62, 0.25)';
+                    ictx.lineWidth = 4;
                     ictx.beginPath();
-                    ictx.arc(size / 2, size / 2, 206, 0, Math.PI * 2);
+                    ictx.arc(size / 2, size / 2, 214, 0, Math.PI * 2);
                     ictx.stroke();
 
-                    // Centered deep rose heart emblem
-                    ictx.save();
-                    ictx.translate(size / 2, size / 2 - 26);
-                    const s = 4.6;
+                    ictx.strokeStyle = 'rgba(181, 134, 84, 0.45)';
+                    ictx.lineWidth = 2;
                     ictx.beginPath();
-                    ictx.moveTo(0, -10 * s);
-                    ictx.bezierCurveTo(-18 * s, -30 * s, -44 * s, -8 * s, 0, 26 * s);
-                    ictx.bezierCurveTo(44 * s, -8 * s, 18 * s, -30 * s, 0, -10 * s);
-                    ictx.closePath();
-                    ictx.fillStyle = '#9f2b48';
-                    ictx.shadowColor = 'rgba(159, 43, 72, 0.25)';
-                    ictx.shadowBlur = 24;
-                    ictx.shadowOffsetY = 10;
-                    ictx.fill();
+                    ictx.arc(size / 2, size / 2, 202, 0, Math.PI * 2);
+                    ictx.stroke();
+
+                    // 2. Interlocking / Chained Romantic "W" & "P" Monogram
+                    // Rich velvety burgundy (#7c1d38) & warm rose-plum (#9e2b4b) for high contrast on light pink
+                    ictx.textAlign = 'center';
+                    ictx.textBaseline = 'middle';
+
+                    // Subtle gold infinity/chain ring linking W and P in the center
+                    ictx.save();
+                    ictx.strokeStyle = 'rgba(181, 134, 84, 0.65)';
+                    ictx.lineWidth = 5;
+                    ictx.beginPath();
+                    ictx.ellipse(size / 2 - 14, size / 2 + 4, 34, 18, -0.35, 0, Math.PI * 2);
+                    ictx.stroke();
+                    ictx.beginPath();
+                    ictx.ellipse(size / 2 + 16, size / 2 + 4, 34, 18, 0.35, 0, Math.PI * 2);
+                    ictx.stroke();
                     ictx.restore();
 
-                    // Monogram "W & P" below heart
-                    ictx.fillStyle = '#2a2224';
-                    ictx.font = '600 54px Georgia, serif';
-                    ictx.textAlign = 'center';
-                    ictx.fillText('W & P', size / 2, size / 2 + 138);
+                    // Draw "W" (shifted slightly left & up, romantic italic serif)
+                    ictx.save();
+                    ictx.font = 'italic 600 188px "Cormorant Garamond", Georgia, serif';
+                    ictx.fillStyle = '#7c1d38';
+                    ictx.shadowColor = 'rgba(124, 29, 56, 0.18)';
+                    ictx.shadowBlur = 16;
+                    ictx.shadowOffsetY = 6;
+                    ictx.fillText('W', size / 2 - 66, size / 2 - 8);
+                    ictx.restore();
+
+                    // Draw "P" (interlocking closely with the right stem of W)
+                    ictx.save();
+                    ictx.font = 'italic 600 188px "Cormorant Garamond", Georgia, serif';
+                    ictx.fillStyle = '#9e2b4b';
+                    ictx.shadowColor = 'rgba(124, 29, 56, 0.18)';
+                    ictx.shadowBlur = 16;
+                    ictx.shadowOffsetY = 6;
+                    ictx.fillText('P', size / 2 + 76, size / 2 + 24);
+                    ictx.restore();
+
+                    // Re-stroke the right leg of "W" over "P"'s left bowl to create a true woven/chained interlock effect
+                    ictx.save();
+                    ictx.beginPath();
+                    ictx.rect(size / 2 - 12, size / 2 - 70, 58, 74);
+                    ictx.clip();
+                    ictx.font = 'italic 600 188px "Cormorant Garamond", Georgia, serif';
+                    ictx.fillStyle = '#7c1d38';
+                    ictx.fillText('W', size / 2 - 66, size / 2 - 8);
+                    ictx.restore();
+
+                    // Tiny romantic heart accent centered above the chained letters
+                    ictx.fillStyle = '#9e2b4b';
+                    ictx.font = '28px Georgia, serif';
+                    ictx.fillText('♥', size / 2 + 4, size / 2 - 124);
 
                     const dataUrl = iconCanvas.toDataURL('image/png');
                     const appleLink = document.getElementById('appleTouchIcon');
@@ -1522,7 +1568,12 @@
             }
 
             // --- Initialize App ---
-            generateAppIcons();
+            // Wait for Cormorant Garamond font to load before rendering the monogram icon
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(generateAppIcons);
+            } else {
+                generateAppIcons();
+            }
             applyTheme(activeThemeId);
             updateMilestoneModeButtons();
             applyHeaderDisplay();
